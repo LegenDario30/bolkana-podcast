@@ -5,9 +5,24 @@ description: Dirige un episodio completo del podcast de Bolkana de principio a f
 
 # Bolkana · un episodio de principio a fin
 
-Esta skill dirige y las demás ejecutan. Todo pasa en **una sesión principal** abierta en `~/Bolkana/Bolkana Podcast`. Esa sesión
-lee la transcripción entera, propone los guiones, reparte la edición entre agentes y lleva el estado. Lee primero el
-`CLAUDE.md` de la raíz: sus reglas fijas (marca, gráficos, cortes, música) mandan sobre todo lo de aquí.
+Esta skill dirige y las demás ejecutan. Desde el #18 la sesión principal (abierta en `~/Bolkana/Bolkana Podcast`) es el
+**coordinador de un equipo de agentes** (`.claude/agents/`; flujo y archivos de relevo en `_sistema/equipo-agentes.md`): no
+transcribe, ni escribe guiones, ni edita. Lanza a cada agente con la herramienta Agent (`subagent_type` = su nombre), le pasa
+el episodio y el encargo, enseña al usuario lo que tiene que decidir y es el **único** que escribe `EPISODIO.md`, `estado.json`
+y `CANCIONES.md`. Buffer y Brevo también los lleva el coordinador. Lee primero el `CLAUDE.md` de la raíz: sus reglas fijas
+(marca, gráficos, cortes, música) mandan sobre todo lo de aquí. Las secciones de abajo siguen siendo el «cómo» de cada fase:
+cada agente lee solo la suya.
+
+### Cómo lanza el coordinador a los agentes
+- Encargo corto: episodio (`episodios/<NN | Invitado>`), qué fase o qué clip, y los datos que el agente no puede saber
+  (ruta del máster en Drive, clips elegidos…). El resto lo lee el agente en sus archivos.
+- Agentes largos (productor preparando, editores) con `run_in_background: true`. Para correcciones, al **mismo** agente con
+  SendMessage solo en la 1.ª vuelta; desde la 2.ª, un editor nuevo con el proyecto y la revisión (ahorra tokens). Los editores y el revisor pasan `qa_frames.py`.
+- Después de cada render: revisor (`fase render, clip NN`). Si da NO APRUEBA en la 1.ª, se corrige y pasa la 2.ª.
+  Si la 2.ª tampoco aprueba, **no corregir ni revisar más**: enseñar el render con los fallos pendientes y esperar al usuario.
+  Salvo ese caso, al usuario solo le llega el clip aprobado por el revisor: enlace + dudas.
+- Con cada informe: `estado.py`, fila en `EPISODIO.md` y en `CANCIONES.md` (valores reales del editor).
+- Al cerrar el episodio: analista con las revisiones y las correcciones del cliente.
 
 `E="$HOME/Bolkana/Bolkana Podcast/.claude/skills/bolkana-episodio/scripts"` (siempre entre comillas: la ruta tiene espacios; en el Codespace `~/Bolkana/Bolkana Podcast` enlaza al repo) · `PY=~/Bolkana/Bolkana Podcast/_sistema/tools/whisper-venv/bin/python3`
 (con whisper y numpy) · `EP="episodios/<NN | Invitado>"`
@@ -25,13 +40,14 @@ Hay que continuar desde lo que falte y no rehacer lo que ya está. Fases de un c
 
 | Fase | Quién la hace | Resultado | ✋ Quién decide |
 |---|---|---|---|
-| 0 · Preparar | Sesión principal | carpeta, máster, `EPISODIO.md` | — |
-| 1 · Transcribir | Sesión principal, en segundo plano | `02_transcripcion/` | — |
-| 2 · Guiones | Sesión principal | `guiones.md` con ~20 clips + 2 fijos (vinos, pregunta Ibinn) | **El usuario elige 12–15** |
-| 3 · Edición | 2 agentes en paralelo (límite de uso), en el Codespace, renders en cola | `04_renders/final/` | **El usuario revisa cada clip** |
-| 4 · Frames para la miniatura | Sesión principal | `05_miniaturas/frames/` (invitado y Lavin sonriendo) | **El usuario elige y hace la miniatura** |
-| 5 · Fichas | Sesión principal | `06_pies-de-foto/` (una por clip) | — |
-| 6 · Subida | Sesión principal (skill bolkana-buffer) + el usuario publica LinkedIn | Buffer (IG, TikTok, YouTube) | **El usuario da la carpeta de Drive** |
+| 0 · Preparar | Coordinador (carpeta, datos del invitado) + **productor** (máster) | carpeta, máster, `EPISODIO.md`, `equipo/produccion.md` | — |
+| 1 · Transcribir | **productor**, en segundo plano | `02_transcripcion/` | — |
+| 2 · Guiones | **guionista** → **revisor** | `guiones.md` con ~20 clips + 2 fijos (vinos, pregunta Ibinn) | **El usuario elige 12–15** |
+| 3 · Edición | **productor** (corte) + **músico** + 2 **editores** en paralelo → **revisor** por render | `04_renders/final/` | **El usuario revisa cada clip** |
+| 4 · Frames para la miniatura | **fotógrafo** (en paralelo con la edición) | `05_miniaturas/frames/` (invitado y Lavin sonriendo) | **El usuario elige y hace la miniatura** |
+| 5 · Fichas | **redactor** | `06_pies-de-foto/` (una por clip) | — |
+| 6 · Subida | Coordinador (skill bolkana-buffer) + el usuario publica LinkedIn | Buffer (IG, TikTok, YouTube; el jueves de salida, la portada 4:5 en IG) + Linktree (6b) | **El usuario da la carpeta de Drive** |
+| 7 · Cierre | **productor** (limpieza, consumo) + **analista** (lecciones) | `_sistema/lecciones.md` | — |
 
 No hay que avanzar a la fase siguiente sin la decisión de los puntos marcados con ✋. Lo que sí se puede hacer es solapar
 fases: mientras el usuario revisa los primeros clips, siguen editándose los demás.
@@ -72,7 +88,8 @@ para que el Codespace tenga las skills del repo, y comprobar disco (`df -h /work
    pausado o cortado por el límite conserva su trabajo: se retoma con SendMessage («retoma desde donde lo dejaste;
    el Codespace puede haberse apagado: relanza procesos perdidos»), nunca con un agente nuevo. Si el usuario lo
    autoriza, programar con CronCreate un aviso de un solo uso para retomarlos al reiniciarse el límite.
-   Empezar por los clips con más ★; los dos fijos (vinos, Ibinn) al final.
+   Empezar por los clips con más ★; los dos fijos (vinos, Ibinn) al final,
+   salvo que el usuario marque otro orden por fecha de publicación (en el #18 fueron antes).
 3. Los agentes renderizan **de uno en uno** con `render_queue.sh` en el Codespace (~6 s por segundo de vídeo) y bajan el
    MP4 al Mac **comprobando que el tamaño coincide** (una descarga truncada pareció una «imagen congelada» en el #17).
 4. Con cada informe: `estado.py set NN fase=revision proyecto=… dur=… cancion=…`, fila en `EPISODIO.md` y en
@@ -108,11 +125,28 @@ Ver `references/ficha-publicacion.md`. Hay una por clip aprobado, con los textos
 Instagram, TikTok, título y descripción de YouTube Shorts, y LinkedIn. Al final se le da al usuario un orden sugerido de
 publicación.
 
+### 5b · Textos del episodio
+Descripciones de YouTube y Spotify, subtítulos .srt y post de LinkedIn del episodio: ver el apartado «Textos del episodio completo» de la skill **bolkana-pies-de-foto**.
+
 ### 6 · Subida (skill bolkana-buffer)
 El usuario sube los finales a una carpeta de Google Drive y da el enlace; Claude los programa en Buffer con la skill
 **bolkana-buffer** (un clip al día en IG, TikTok y YouTube, colaborador de la empresa del invitado en los Reels, portada
 en el segundo 2, máximo 10 por canal). LinkedIn lo publica el usuario a mano con el texto de la ficha. Los clips
 programados se marcan como `subido`.
+
+### 6b · Linktree del podcast (al publicar el episodio)
+Cada episodio nuevo hay que actualizar el Linktree «Bolkana Podcast» (MCP de Bolkana: empresa `bolkana`, página `podcast`,
+id 1; `links.bolkana.com/podcast`). Mirar con `linktree_get_page` y cambiar:
+- **Escuchar en YouTube** (imagen grande): URL del episodio **y la miniatura 16:9 del episodio nuevo**.
+- **Escuchar en Spotify**: URL del episodio nuevo.
+- **Apple Podcasts y Amazon Music**: **no se tocan**. Desde el #18 (19-11-2026) apuntan a la página del podcast (no a un
+  episodio) para no tener que actualizarlos cada vez:
+  Apple `https://podcasts.apple.com/es/podcast/bolkana-podcast/id1841861058?l=en-GB`,
+  Amazon `https://music.amazon.es/podcasts/c7927683-e35a-4c01-90d7-ae4d1cadfc53/bolkana-podcast`.
+Límites del MCP (comprobados en el #18, 19-11-2026): `linktree_update_link` cambia label, URL e icono, pero **no la imagen**,
+y `linktree_add_link` tampoco la admite. Subir la miniatura por `assets_add` exige mandar el archivo en base64 por el chat
+(muy caro en uso), así que **la imagen del enlace de YouTube la cambia el usuario a mano** en Bolkana: abrirle el PNG con
+`reveal_path` (`05_miniaturas/final/#NN | <Invitado> 16-9.png`) y decirle qué enlace. Claude solo cambia las URLs.
 
 Se puede hacer de forma opcional, si el usuario lo pide: unas semanas después, revisar con `get_aggregated_post_metrics`
 de Buffer qué tipo de gancho funcionó mejor y tenerlo en cuenta en los guiones del siguiente episodio.

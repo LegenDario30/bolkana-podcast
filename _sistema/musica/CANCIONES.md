@@ -53,3 +53,19 @@ Ninguna tiene voz ni letra (comprobado con whisper). El carácter de cada una se
 | 19 sin_prisa | Enough | 99.1 s | 0.24 |
 | 21 vino_karetta | The Choice | 29.4 s | 0.20 |
 | 22 pregunta_ibinn | the_mountain | 20.8 s | 0.18 |
+
+### #18 · Carles Leg (2026-11)
+(Asignaciones y alternativas de los clips 01-08 en `episodios/18 | Carles Leg/equipo/musica.md`; aquí los valores reales.)
+
+| Clip | Canción | Desde | Volumen |
+|---|---|---|---|
+| 08 comprar_telefonica | The Choice | 84.48 s | 0.19 |
+| 09 esposa_amante | prettyjohn1-podcast | 5.85 s | 0.20 |
+| 10 error_paciencia | Enough | 84.22 s | 0.23 |
+| 12 queria_tu_puesto | prettyjohn1-chill | 0.0 s | 0.20 |
+| 21 vino_karetta | prettyjohn1-podcast | 5.85 s | 0.22 |
+| 22 pregunta_ibinn | the_mountain | 12.69 s | 0.20 |
+| 13 os_habeis_equivocado | the_mountain | 39.13 s | 0.23 |
+| 14 dejar_holaluz | Midnight Velvet | 15.15 s | 0.22 |
+| 15 impago_veinte | Enough | 19.78 s | 0.20 |
+| 16 coctelera | The Choice | 49.05 s | 0.19 |

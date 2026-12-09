@@ -1,5 +1,9 @@
 # Encargo para un agente de edición (uno por clip)
 
+> **Desde el #18** se lanza el agente `editor` (`.claude/agents/editor.md`), que ya lleva las instrucciones fijas: el
+> coordinador solo le pasa episodio y clip. Este archivo sigue valiendo como referencia: «Modo Codespace» y «Lecciones del #17»
+> los lee el editor, y la plantilla de abajo es el encargo del sistema anterior.
+
 Lanzar con la herramienta Agent (`subagent_type: general-purpose`, `run_in_background: true`), **2–4 a la vez como
 máximo** según el límite de uso (19-10-2026: con 7 se agotó la sesión; con 4 se quedó cerca, el usuario lo bajó a 2). Cuando uno termina, se lanza el siguiente de la lista. Los renders van en cola de uno en uno (`render_queue.sh`),
 así que varios agentes pueden estar editando mientras otro renderiza.
