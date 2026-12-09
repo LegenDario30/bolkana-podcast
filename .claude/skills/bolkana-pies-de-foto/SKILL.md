@@ -75,3 +75,23 @@ LinkedIn:
 
 #Bolkana #Fundraising
 ```
+## Textos del episodio completo (desde el #18, 19-11-2026)
+
+Además de las fichas de los clips, cada episodio lleva estos textos. Se guardan en `06_pies-de-foto/` (el #18 está en
+`episodio_youtube_spotify.md`):
+
+- **Descripción de YouTube** (episodio entero): título sugerido (que no repita el titular de la miniatura), gancho de 2-3
+  líneas, «En esta conversación» con 5-6 viñetas, **capítulos** (`00:00 Introducción` y más; tiempos de la transcripción del
+  vídeo editado, sin offset; avisar al usuario de que no están escuchados), bloque de Ibinn («En colaboración con Ibinn,
+  consultora y agencia de marketing digital de Alicante. ibinn.com · Instagram @ibinn.group»), Karetta Maluca, enlace
+  `https://links.bolkana.com/podcast` y `#Bolkana` + 2 temas.
+- **Descripción de Spotify / Apple / Amazon**: versión corta sin capítulos; menciona la pregunta de Alejandro (Ibinn) y el
+  canal de YouTube wearebolkana.
+- **Subtítulos (.srt)**: se generan de `podcast_words.json` a `02_transcripcion/podcast.srt` corrigiendo los errores de whisper
+  conocidos (nombres, Ibinn, Staria, OCU…). Quitar el «¡Suscríbete!» inventado del final.
+- **Post de LinkedIn con la portada 4:5** (lo publica el usuario a mano): primera persona («en el podcast de Bolkana»), gancho
+  con la cifra, «En el episodio cuenta:» con 3 viñetas, un párrafo propio de **Ibinn** que lleva a la oferta («Hacer crecer así
+  tu startup o empresa no es fácil, pero en BINN Group® Expertos en Hacer Crecer Negocios es lo que hacemos cada día. Escríbeme
+  si buscas un CMO en tu equipo»), «Episodio #NN ya disponible, te dejo el link **en comentarios**» (sin enlace en el cuerpo),
+  hashtags `#Bolkana #Startups #Podcast #StartupsPodcast`. Sin 🌋 ni pregunta final. Cifras comprobadas en la transcripción
+  (ojo: «200 y pico millones a mil millones» no es 295 M€ salvo que lo diga el invitado) y nombres bien escritos (Vodafone).

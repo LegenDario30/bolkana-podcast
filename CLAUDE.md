@@ -10,7 +10,10 @@ Abre Claude Code **siempre en esta carpeta** (`~/Bolkana/Bolkana Podcast`), no d
                              bolkana-podcast-vertical-clip, bolkana-podcast-miniaturas, bolkana-pies-de-foto,
                              bolkana-newsletter, bolkana-buffer.
                              Se editan aquí y se suben con commit; no duplicarlas en ~/.claude/skills ni en claude.ai.
+.claude/agents/              el equipo de agentes (productor, guionista, músico, editor, revisor, fotógrafo, redactor, analista)
 _sistema/                    lo que se reutiliza en todos los episodios (no se toca por episodio)
+  equipo-agentes.md          cómo trabaja el equipo de agentes: quién hace qué, archivos de relevo, flujo
+  lecciones.md               lo aprendido (lo mantiene el analista; lo leen todos los agentes al empezar)
   tools/                     ffmpeg + whisper.cpp (los scripts de la skill lo encuentran solos)
   marca/                     brand-book/ (PDF), brand-assets/ (paquete completo), kit-video/ (logos+fuentes de los clips),
                              bolkana-design.md, frame.md  ← fuente de verdad de la marca
@@ -33,9 +36,25 @@ episodios/<NN | Invitado>/
   05_miniaturas/final/       frames elegidos por el usuario + sus miniaturas 16-9 y 4-5 (skill bolkana-podcast-miniaturas)
   06_pies-de-foto/           una ficha de publicación por clip
   newsletter.json / .html    la newsletter del episodio (skill bolkana-newsletter)
+  equipo/                    relevos internos de los agentes: produccion.md, musica.md, revision-guiones.md, revision-clip_NN.md
   .media/                    música (bgm) y sfx del episodio
   _archivo/                  pruebas y versiones viejas; no se edita
 ```
+
+## Equipo de agentes (16-11-2026, desde el #18)
+
+El episodio lo hace un equipo de subagentes (`.claude/agents/`), no un solo chat. El chat principal **coordina**: lanza los
+agentes, enseña al usuario lo que tiene que decidir y es el único que escribe `EPISODIO.md`, `estado.json` y `CANCIONES.md`
+(y el que maneja Buffer y Brevo). Modelos: guionista y editor = **Opus**; revisor (desde el 16-11-2026, para ahorrar uso; el usuario lo autorizó), productor,
+músico, fotógrafo, redactor y analista = Sonnet (para revisar guiones se puede lanzar al revisor con `model: opus`); coordinador = Sonnet en el día a día. Cada agente lo fija en la línea `model:` de su archivo; no cambiarla
+sin preguntar. Flujo y archivos de relevo en `_sistema/equipo-agentes.md`; lo aprendido en `_sistema/lecciones.md`.
+
+**Ahorro de uso (16-11-2026, tras el clip 01 del #18: ~430 k tokens del editor y 5 revisiones):** (1) el editor y el
+revisor pasan `qa_frames.py` (todos los fotogramas: fotograma 0, bordes sin cubrir, negros) antes de informar/aprobar;
+(2) el revisor ya no mira miniaturas a ojo para eso; (3) revisor en Sonnet; (4) **un editor nuevo por clip y por tanda de
+correcciones** (no reanudar al mismo editor tras varias vueltas: arrastra todo su historial); (5) el usuario agrupa los cambios
+de un clip en un solo mensaje y el coordinador los pasa de una vez; (6) como máximo 2 revisiones por clip: si la 2.ª no aprueba, no se corrige ni se
+revisa más sin el OK del usuario.
 
 ## Proceso de un episodio
 
@@ -119,9 +138,11 @@ El Mac (MacBook Pro 2017, 8 GB, ~5 GB libres) no aguanta el trabajo pesado. Repa
   Debe sonar **sutil, de fondo, nunca protagonista**: unos **20 dB bajo la voz** (≈19–21, medir con `mixcheck.sh`), con carve 0.3.
   Hay que normalizar cada recorte a −16 LUFS; el volumen suele quedar en 0.18–0.28. El tramo se recorta empezando en un golpe del
   ritmo, con fundido de entrada de 0.25 s y de salida de 1.5 s al final del clip.
-- **Arranque (desde el 11-11-2026, prueba «C2» del #17):** el título es el gancho de texto. Grande y legible desde el
-  frame 0 (2–3 líneas, la del medio en Lava), sin subtítulos debajo; se va hacia los 2,6–3,2 s y entonces entran los
-  subtítulos y los logos de la cabecera. Sin luces al principio. Tiene que captar muchísimo la atención y no tiene por qué
+- **Arranque (desde el 11-11-2026, prueba «C2» del #17):** el título es el gancho de texto, grande, 2–3 líneas con la
+  del medio en Lava, y **siempre animado**: en el fotograma 0 se lee solo la línea a; la b (Lava) entra de golpe en
+  0,22 s con sacudida y sonido; la c en 0,48 s. **Nunca las tres quietas desde el frame 0** (error de los clips 08–11 del
+  #18). Sin subtítulos debajo; se va hacia los 2,6–3,2 s y entonces entran los logos de la cabecera y los subtítulos, y
+  el primer subtítulo empieza una frase. Sin luces al principio. Tiene que captar muchísimo la atención y no tiene por qué
   repetir lo que dice el invitado: se escribe a demanda (cifra, resultado, contraste), siempre con datos ciertos.
 - **Aprendido en el #17:** subtítulos en minúscula al empezar frase salvo nombres propios (lo hace `build.py`), clips de
   35–45 s por defecto, y la lista de correcciones del cliente en la skill de clips («Client corrections from #17»):

@@ -54,7 +54,22 @@ Known lint warnings you can accept: `composition_file_too_large`, `audio_carve_u
     moving the old file to `_prev/`, and report each requested point by its number.
 25. **Frame 0**: snapshot at 0 s and 0.05 s. Title line `a` must already be readable (the text hook); the header, captions,
     title lines `b`/`c`, glow and chips must not be visible yet. A `fromTo(...,{...IR})` doesn't apply its from-state before it starts, so add a `tl.set` at 0 or CSS `opacity:0`.
+    Then frames ~8 and ~17: `b` and then `c` have entered. All three lines already visible at frame 0 = grave fault.
+    Frame by frame around `title.out`: no one-frame flash of an old caption group; the first caption starts a phrase.
 26. **Music subtle, in the background**: a song from `_sistema/musica/` (never synthesized), and `bash "$SK"/mixcheck.sh <project>`
     reports the bed 19–21 dB under the voice (−16 LUFS excerpt, volume ≈ 0.18–0.28, carve 0.3). Fade in 0.25 s, fade out 1.5 s
     ending on the last word.
 
+### From #18 (2026-11-16): automatic checks before delivering or approving
+27. **Automatic frame check (mandatory, editor and reviewer)**: run
+    `_sistema/tools/whisper-venv/bin/python3 -I "$SK"/qa_frames.py "<render.mp4>"` on the final MP4 (Mac). It reads EVERY frame
+    and fails on: frame 0 blank/flat, flat Graphite rows/columns at the top/left/right edges (video not covering the frame,
+    e.g. a grey bar after moving a plate down instead of scaling it, or side strips during a move) and black frames. Exit 1
+    = grave fault; fix before reporting. Never trust thumbnails: a flat #222 strip hides in the dark gradient.
+28. **Move = scale**: when a plate is shifted (framing lower, shake, slide-in) scale it enough (≥3 % extra) so no edge
+    shows during the whole move. Framing lower = scale up and crop at the bottom, never translate down.
+29. **Title vs faces after tightening a shot**: after any change of framing re-check frames 0–80 (title) and the whole clip
+    for a face covered by the title or leaving the frame (Carles leans right around bursts of laughter).
+30. **Face track dense**: measure the face track at ≥4 samples/s (not 1/s) on long single-shot stretches; Carles leans and drifts
+    sideways (clip 05 of #18: hair touched the header and the eye neared the edge in the last 2 s). Re-check the last 3 s of
+    every close-up after the final scale/crop.

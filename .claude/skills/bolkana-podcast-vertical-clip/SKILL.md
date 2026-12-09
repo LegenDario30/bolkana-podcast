@@ -32,8 +32,8 @@ scenes.** The template already implements the brand layer:
 - **Reels safe area (iPhone 17, full screen):** the frame is cropped about 52–98 px per side, the back arrow and camera cover
   y < 240, the action column covers x > 900 between y 1000 and 1640, and the username and description cover y > 1640. Text stays in
   x 130–950, captions in x 180–900, and scene elements below y 400 (top chips at `top:410px`). See brand.md → "Safe area".
-- **Title hook** (standard since 2026-11-11): a big kinetic headline readable on frame 0, no captions under it, no glow on
-  the opening, and the header logos enter as it leaves. See § 3 → Title.
+- **Title hook** (standard since 2026-11-11): a big kinetic headline, line `a` readable on frame 0 and `b`/`c` animating in
+  (never static), no captions under it, no glow on the opening, and the header logos enter as it leaves. See § 3 → Title.
 - **No end card.** The client asked (2026-10-03) for the clip to end where the speech ends: no Graphite card, no title echo, no
   logotype + claim, no extra 2 s. `tail` defaults to 0; the climax simply holds on screen until the last frame.
 - **Graphics policy (client review of 10 clips, 2026-10-03/05):** few graphics, never over a face, never repeating the
@@ -74,6 +74,39 @@ append it or any outro to a vertical clip).
   file the user mentioned is missing, ask — don't invent one.
 
 `SK="$HOME/Bolkana/Bolkana Podcast/.claude/skills/bolkana-podcast-vertical-clip/scripts"` (always quote it: the path has spaces)
+
+## Client corrections from #18 (16-11-2026)
+
+- **Before reporting any render run `qa_frames.py` (qa-checklist 27–29)**: frame 0 with video and title, no flat strips at the edges, faces never covered. Fix until it prints `OK`.
+
+- **Encuadre de las personas más abajo.** En los planos de Carles y Lavin la cabecera (logo Bolkana) caía sobre el pelo y quedaba
+  mucho hueco debajo. Colocar cada persona «un par de dedos» más arriba de donde estaba el encuadre, recortando por abajo, de modo
+  que el micrófono de Carles quede justo encima de la píldora «wearebolkana» de YouTube y la cabecera no toque el pelo.
+  Vale para el plano normal y para las pantallas partidas.
+- **Título de la intro (cerrado; aprobado en los clips 01–07, 12 y 21 del #18):** la animación de la plantilla (§ 3 → Title),
+  que es la del «hookC» del #17. **No la sustituyas por un título quieto**: en el fotograma 0 solo se lee la línea `a`; `b`
+  entra de golpe en 0,22 s (fotogramas ~7–9) y `c` en 0,48 s (~15–17). Las tres líneas visibles desde el frame 0 es un
+  fallo grave (clips 08–11), aunque una revisión lo pida como «legible desde el frame 0».
+  - Comillas o línea `b` ancha: baja la escala de entrada (1.6 → 1.3) para que nada salga de 820 px; la sacudida no puede
+    enseñar bordes (amplía el vídeo ~4 % mientras dura).
+  - Lava sobre rojo (Carles): velo Graphite suave detrás del título y contorno Graphite en `b`; mirarlo a 270 px de ancho.
+  - Salida: el primer subtítulo que aparece **empieza una frase** (nunca a medias ni sin la negación), aunque entre
+    ~0,3 s tarde. Mirar **uno a uno** los fotogramas 0 → `title.out` + 0,5 s: sin destellos del grupo anterior (clip 10)
+    y sin fotograma 0 negro (clip 12: se arregló renderizando otra vez).
+
+## Reel fijo de los vinos de Karetta Maluca (aprobado como «espectacular»: clip 21 del #18)
+
+- Título: qué protege el vino ("Un vino que / protege / caballos"), con el dato que se dice en ese episodio.
+- Elección (blanco/tinto, ligero/crianza): pantalla partida, invitado arriba y Lavin abajo.
+- **La entrega de la botella se ve entera** (la da, el invitado la toca y se la queda): plano general a lo ancho sobre el
+  mismo plano desenfocado, sin cortar manos, botella ni caras; el desenfoque ya está puesto en el primer fotograma del
+  cambio (un fotograma nítido recortado parpadea).
+- Mientras Lavin explica la causa: primer plano del invitado mirando la botella (no demasiado cerrado), zoom suave en la
+  palabra clave. Cierre: «A tu salud» entero y la risa, en pantalla partida con la botella en alto.
+- Sin chips: nombre y causa ya van en subtítulos; «Karetta Maluca» y la causa en Lava.
+- Una autocorrección sobre la entrega se puede cortar en el audio manteniendo el vídeo seguido encima, solo si en ese
+  plano no se nota el desfase de labios. No quitar una palabra repetida si el corte se come la anterior («mujer»).
+- `segments` en orden cronológico: un tramo descolocado mete un inserto suelto en el gancho.
 
 ## Client corrections from #17 — get these right on the first render
 
